@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD RESERVA 金帝國際 — 收購進車</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h2>收購進車</h2><div class="sub">ACQUISITION</div></div>
+      <span class="pill">JD RESERVA</span>
+    </div>
+    <div class="kpis k3" id="kpi"></div>
+<div class="card" style="margin-bottom:18px"><h3>收購金額 月度趨勢</h3><div class="desc">ACQUISITION BY MONTH (NT$)</div>
+  <div class="chart" id="ch"></div></div>
+<div class="card"><h3>收購來源 Top（同業／車主）</h3><div class="desc">TOP ACQUISITION SOURCES</div>
+  <table id="sup"><thead><tr><th>#</th><th>來源</th><th class="r">收購筆數</th><th class="r">收購金額</th><th style="width:28%">佔比</th></tr></thead><tbody></tbody></table></div>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>sidebar('acquisition.html');
+kpiCards('kpi',[
+  {lab:'累計收購',val:nf(K.buy_count),unit:'台',g:true},
+  {lab:'收購總金額',val:yi(K.buy_amount),sub:money(K.buy_amount)},
+  {lab:'平均收購成本',val:wan(K.buy_amount/K.buy_count),sub:'每台',g:true},
+]);
+singleChart('ch',D.buy_monthly,'b2');
+const mx=Math.max(...D.top_suppliers.map(s=>s.amount));
+document.querySelector('#sup tbody').innerHTML=D.top_suppliers.map((s,i)=>
+ `<tr><td class="rank">${i+1}</td><td>${s.name}</td><td class="r">${s.count}</td><td class="r">${nf(s.amount)}</td>
+  <td><div class="mini-bar"><i style="width:${(s.amount/mx*100).toFixed(1)}%"></i></div></td></tr>`).join('');
+</script>
+</body></html>

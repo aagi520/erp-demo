@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD RESERVA 金帝國際 — 總覽 Dashboard</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h2>總覽 Dashboard</h2><div class="sub">OPERATIONS OVERVIEW</div></div>
+      <span class="pill">JD RESERVA</span>
+    </div>
+    <div class="kpis k6" id="kpi"></div>
+<div class="grid g-7-5">
+  <div class="card"><h3>成交 ／ 收購 月度金額</h3><div class="desc">SALES vs ACQUISITION (NT$)</div>
+    <div class="legend-top"><span><i style="background:#e8e8e8"></i>銷售成交</span><span><i style="background:#c9a14a"></i>收購進車</span></div>
+    <div class="chart" id="ch"></div></div>
+  <div class="card"><h3>買家轉換</h3><div class="desc">看車 → 成交</div>
+    <div class="conv"><div class="donut" id="dn"></div><div class="legend" id="lg"></div></div></div>
+</div>
+<div class="grid g-5-7">
+  <div class="card"><h3>車輛庫存分類</h3><div class="desc">STOCK BY GRADE（在庫 <span id="iN"></span> 台）</div><div class="hbars" id="ib"></div></div>
+  <div class="card"><h3>收購來源 Top</h3><div class="desc">TOP ACQUISITION SOURCES</div>
+    <table id="sup"><thead><tr><th>#</th><th>來源</th><th class="r">筆數</th><th class="r">金額</th></tr></thead><tbody></tbody></table></div>
+</div>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>sidebar('index.html');
+kpiCards('kpi',[
+  {lab:'在庫車輛',val:nf(K.inv_count),unit:'台',sub:'CURRENT STOCK',g:true},
+  {lab:'本期收購',val:nf(K.buy_count),unit:'台',sub:'金額 '+yi(K.buy_amount)},
+  {lab:'累計成交',val:nf(K.orders),unit:'台',sub:'金額 '+yi(K.order_amount),g:true},
+  {lab:'買家數',val:nf(K.leads),unit:'位',sub:'已成交 '+K.converted+' 位'},
+  {lab:'成交轉換率',val:K.conv_rate+'%',sub:K.converted+' / '+K.leads,g:true},
+  {lab:'應付收購款',val:wan(K.ap_out),sub:'應收車款 '+money(K.ar_out)},
+]);
+dualChart('ch'); donut('dn',K.conv_rate,'已成交');
+document.getElementById('lg').innerHTML=
+ `<div><i style="background:#5ad19a"></i>已成交 <b>${K.converted}</b> 位</div>
+  <div><i style="background:#2a2a2e"></i>未成交 <b>${K.leads-K.converted}</b> 位</div>`;
+document.getElementById('iN').textContent=nf(K.inv_count);
+const im=Math.max(...D.inv_breakdown.map(x=>x.count));
+document.getElementById('ib').innerHTML=D.inv_breakdown.map(x=>
+ `<div class="row"><div class="top"><span>${x.cat}</span><b>${x.count} 台</b></div>
+  <div class="track"><div class="fill" style="width:${(x.count/im*100).toFixed(1)}%"></div></div></div>`).join('');
+document.querySelector('#sup tbody').innerHTML=D.top_suppliers.map((s,i)=>
+ `<tr><td class="rank">${i+1}</td><td>${s.name}</td><td class="r">${s.count}</td><td class="r">${nf(s.amount)}</td></tr>`).join('');
+</script>
+</body></html>

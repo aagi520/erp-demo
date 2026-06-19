@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD RESERVA 金帝國際 — 財會收付</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h2>財會收付</h2><div class="sub">RECEIVABLE / PAYABLE</div></div>
+      <span class="pill">JD RESERVA</span>
+    </div>
+    <div class="kpis k4" id="kpi"></div>
+<div class="grid g-6-6">
+  <div class="card"><h3>應收車款</h3><div class="desc">ACCOUNTS RECEIVABLE</div>
+    <div class="fin-row"><span class="k">應收總額</span><span class="v" id="arT"></span></div>
+    <div class="fin-row"><span class="k">已收</span><span class="v pos" id="arR"></span></div>
+    <div class="fin-row"><span class="k">應收未收</span><span class="v" id="arO"></span></div></div>
+  <div class="card"><h3>應付收購款</h3><div class="desc">ACCOUNTS PAYABLE</div>
+    <div class="fin-row"><span class="k">應付總額</span><span class="v" id="apT"></span></div>
+    <div class="fin-row"><span class="k">已付</span><span class="v pos" id="apP"></span></div>
+    <div class="fin-row"><span class="k">應付未付</span><span class="v neg" id="apO"></span></div></div>
+</div>
+<div class="card"><h3>應收明細（結帳單）</h3><div class="desc">AR DETAIL</div>
+  <table id="ar"><thead><tr><th>買家</th><th>結帳日</th><th class="r">應收</th><th class="r">已收</th><th class="r">未收</th></tr></thead><tbody></tbody></table></div>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>sidebar('finance.html');
+kpiCards('kpi',[
+  {lab:'應收總額',val:money(D.ar.total),g:true},
+  {lab:'應收未收',val:money(D.ar.out)},
+  {lab:'應付總額',val:wan(D.ap.total),sub:money(D.ap.total),g:true},
+  {lab:'應付未付',val:wan(D.ap.out),sub:money(D.ap.out)},
+]);
+arT.textContent=money(D.ar.total);arR.textContent=money(D.ar.recv);arO.textContent=money(D.ar.out);
+apT.textContent=money(D.ap.total);apP.textContent=money(D.ap.paid);apO.textContent=money(D.ap.out);
+const fd=s=>s&&s.length===8?`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`:s||'-';
+document.querySelector('#ar tbody').innerHTML=D.ar_rows.map(r=>
+ `<tr><td>${r.cust}</td><td class="rank">${fd(r.date)}</td><td class="r">${nf(r.total)}</td>
+  <td class="r">${nf(r.recv)}</td><td class="r ${r.out>0?'neg':'pos'}">${nf(r.out)}</td></tr>`).join('');
+</script>
+</body></html>

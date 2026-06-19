@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD RESERVA 金帝國際 — 成交分析</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h2>成交分析</h2><div class="sub">SALES ANALYSIS</div></div>
+      <span class="pill">JD RESERVA</span>
+    </div>
+    <div class="kpis k4" id="kpi"></div>
+<div class="card" style="margin-bottom:18px"><h3>成交金額 月度趨勢</h3><div class="desc">SALES BY MONTH (NT$)</div>
+  <div class="chart" id="ch"></div></div>
+<div class="card"><h3>業務員業績</h3><div class="desc">PERFORMANCE BY SALES REP</div>
+  <table id="st"><thead><tr><th>業務代號</th><th class="r">負責買家</th><th class="r">已成交</th>
+    <th class="r">轉換率</th><th class="r">成交金額</th><th style="width:30%">佔比</th></tr></thead><tbody></tbody></table></div>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>sidebar('sales.html');
+const best=D.by_sales[0];
+kpiCards('kpi',[
+  {lab:'累計成交',val:nf(K.orders),unit:'台',g:true},
+  {lab:'成交總金額',val:yi(K.order_amount),sub:money(K.order_amount)},
+  {lab:'業務人數',val:D.by_sales.length,unit:'位',g:true},
+  {lab:'業績王',val:best.sales,sub:wan(best.amount)},
+]);
+singleChart('ch',D.monthly,'b1');
+salesTable('#st');
+</script>
+</body></html>

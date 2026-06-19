@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD RESERVA 金帝國際 — 車輛庫存</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h2>車輛庫存</h2><div class="sub">VEHICLE STOCK</div></div>
+      <span class="pill">JD RESERVA</span>
+    </div>
+    <div class="kpis k3" id="kpi"></div>
+<div class="grid g-6-6">
+  <div class="card"><h3>庫存分類分布</h3><div class="desc">STOCK BY GRADE</div><div class="hbars" id="ib"></div></div>
+  <div class="card"><h3>分類佔比</h3><div class="desc">SHARE</div>
+    <table id="tb"><thead><tr><th>分類</th><th class="r">台數</th><th class="r">佔比</th></tr></thead><tbody></tbody></table></div>
+</div>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>sidebar('inventory.html');
+kpiCards('kpi',[
+  {lab:'在庫車輛',val:nf(K.inv_count),unit:'台',g:true},
+  {lab:'庫存分類數',val:D.inv_breakdown.length,unit:'類'},
+  {lab:'最大宗分類',val:D.inv_breakdown[0].cat,sub:D.inv_breakdown[0].count+' 台',g:true},
+]);
+const tot=D.inv_breakdown.reduce((a,b)=>a+b.count,0);
+const im=Math.max(...D.inv_breakdown.map(x=>x.count));
+document.getElementById('ib').innerHTML=D.inv_breakdown.map(x=>
+ `<div class="row"><div class="top"><span>${x.cat}</span><b>${x.count} 台</b></div>
+  <div class="track"><div class="fill" style="width:${(x.count/im*100).toFixed(1)}%"></div></div></div>`).join('');
+document.querySelector('#tb tbody').innerHTML=D.inv_breakdown.map(x=>
+ `<tr><td>${x.cat}</td><td class="r">${x.count}</td><td class="r">${(x.count/tot*100).toFixed(1)}%</td></tr>`).join('');
+</script>
+</body></html>

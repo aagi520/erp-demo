@@ -1,0 +1,6 @@
+# 禁止上傳任何 ERP 原始資料檔
+*.xlsx
+*.xls
+*.csv
+*.xlsm
+dashboard_data.json

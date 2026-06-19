@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JD RESERVA 金帝國際 — 買家管理 CRM</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h2>買家管理 CRM</h2><div class="sub">BUYER LIST & CONVERSION</div></div>
+      <span class="pill">JD RESERVA</span>
+    </div>
+    <div class="kpis k4" id="kpi"></div>
+<div class="grid g-7-5">
+  <div class="card"><h3>買家名單 ／ 成交明細</h3><div class="desc">可搜尋，依成交金額排序</div>
+    <input class="search" id="q" placeholder="搜尋買家名稱或代號…">
+    <div class="scroll"><table id="ct"><thead><tr><th>#</th><th>買家</th><th>業務</th><th>付款(天)</th>
+      <th class="r">成交台數</th><th class="r">成交金額</th><th>狀態</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="card"><h3>轉換概況</h3><div class="desc">CONVERSION</div>
+    <div class="conv"><div class="donut" id="dn"></div><div class="legend" id="lg"></div></div></div>
+</div>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>sidebar('buyers.html');
+kpiCards('kpi',[
+  {lab:'買家總數',val:nf(K.leads),unit:'位',g:true},
+  {lab:'已成交買家',val:nf(K.converted),unit:'位',sub:'CONVERTED'},
+  {lab:'成交轉換率',val:K.conv_rate+'%',g:true},
+  {lab:'平均客單',val:wan(K.order_amount/K.converted),sub:'每位成交買家'},
+]);
+donut('dn',K.conv_rate,'已成交');
+document.getElementById('lg').innerHTML=
+ `<div><i style="background:#5ad19a"></i>已成交 <b>${K.converted}</b> 位</div>
+  <div><i style="background:#2a2a2e"></i>未成交 <b>${K.leads-K.converted}</b> 位</div>`;
+const tb=document.querySelector('#ct tbody');
+function r(list){tb.innerHTML=list.map((c,i)=>
+ `<tr><td class="rank">${i+1}</td><td>${c.name}</td><td class="rank">${c.sales||'-'}</td><td class="rank">${c.pay||'-'}</td>
+  <td class="r">${c.orders}</td><td class="r">${nf(c.amount)}</td>
+  <td><span class="tag ${c.converted?'y':'n'}">${c.converted?'已成交':'未成交'}</span></td></tr>`).join('');}
+r(D.customers);
+document.getElementById('q').addEventListener('input',e=>{const v=e.target.value.trim();
+ r(D.customers.filter(c=>c.name.includes(v)||(c.id+'').includes(v)));});
+</script>
+</body></html>
