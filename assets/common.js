@@ -5,6 +5,7 @@ const money = n => 'NT$ ' + nf(Math.round(n));
 const yi = n => (n/100000000).toFixed(2) + ' 億';
 const wan = n => nf(Math.round(n/10000)) + ' 萬';
 const K = D.kpi;
+const INS = (window.buildInsights ? window.buildInsights(D) : {});
 
 function sidebar(active){
   const nav = `<a href="index.html" data-pg="index.html"><span class="ic">◧</span>總覽</a><a href="buyers.html" data-pg="buyers.html"><span class="ic">◔</span>買家管理</a><a href="acquisition.html" data-pg="acquisition.html"><span class="ic">▤</span>收購進車</a><a href="inventory.html" data-pg="inventory.html"><span class="ic">▦</span>車輛庫存</a><a href="sales.html" data-pg="sales.html"><span class="ic">◈</span>成交分析</a><a href="finance.html" data-pg="finance.html"><span class="ic">$</span>財會收付</a>`;
@@ -16,10 +17,48 @@ function sidebar(active){
   document.querySelectorAll('.nav a').forEach(a=>{ if(a.dataset.pg===active) a.classList.add('active'); });
 }
 function kpiCards(el, arr){
-  document.getElementById(el).innerHTML = arr.map(x=>
-   `<div class="kpi ${x.g?'g':''}"><div class="lab">${x.lab}</div>
+  document.getElementById(el).innerHTML = arr.map(x=>{
+    const has = INS[x.lab];
+    const btn = has ? `<button class="ins-btn" data-k="${x.lab}" title="AI 洞見">✦ AI 洞見</button>` : '';
+    return `<div class="kpi ${x.g?'g':''}"><div class="lab">${x.lab}</div>
     <div class="val">${x.val}${x.unit?'<small>'+x.unit+'</small>':''}</div>
-    <div class="sub">${x.sub||''}</div></div>`).join('');
+    <div class="sub">${x.sub||''}</div>${btn}</div>`;}).join('');
+  document.querySelectorAll(`#${el} .ins-btn`).forEach(b=>
+    b.addEventListener('click', ()=>openInsight(b.dataset.k)));
+}
+
+function ensureModal(){
+  if(document.getElementById('insModal')) return;
+  const m = document.createElement('div');
+  m.id='insModal'; m.className='ins-modal';
+  m.innerHTML =
+   `<div class="ins-box">
+      <button class="ins-close" id="insClose">✕</button>
+      <div class="ins-tag">✦ AI 營運洞見 · 企業主視角</div>
+      <h3 id="insTitle"></h3>
+      <div class="ins-metric" id="insMetric"></div>
+      <div class="ins-sec"><div class="ins-h q">問題分析</div><p id="insProblem"></p></div>
+      <div class="ins-sec"><div class="ins-h s">問題來源</div><p id="insSource"></p></div>
+      <div class="ins-sec"><div class="ins-h a">建議對策</div><ul id="insActions"></ul></div>
+      <div class="ins-note">＊洞見依本儀表板數據自動生成，供決策參考，非財務簽證。</div>
+    </div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e=>{ if(e.target===m) closeInsight(); });
+  document.getElementById('insClose').addEventListener('click', closeInsight);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeInsight(); });
+}
+function openInsight(key){
+  const d = INS[key]; if(!d) return;
+  ensureModal();
+  document.getElementById('insTitle').textContent = d.title || key;
+  document.getElementById('insMetric').textContent = '指標：' + key;
+  document.getElementById('insProblem').textContent = d.problem;
+  document.getElementById('insSource').textContent = d.source;
+  document.getElementById('insActions').innerHTML = d.actions.map(a=>`<li>${a}</li>`).join('');
+  document.getElementById('insModal').classList.add('show');
+}
+function closeInsight(){
+  const m=document.getElementById('insModal'); if(m) m.classList.remove('show');
 }
 function donut(el, rate, label){
   const R=68,C=2*Math.PI*R,off=C*(1-rate/100);
